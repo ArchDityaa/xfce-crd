@@ -20,6 +20,24 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
     `.yamllint.yml`, `.gitignore`, `LICENSE` (MIT).
   - README ID/EN: kebijakan visibilitas (private disarankan, publik dengan
     konfirmasi `confirm_public` + `CRD_PIN` fail-fast) sejak hari pertama.
-- Workflow `xfce24.yml` dan `scripts/xfce/` menyusul di fase berikutnya
-  (XFCE 4.18, runner `ubuntu-24.04`, X11, device CRD `xfce`, performance-first:
-  daemon minim, compositor off, tuning kernel).
+- **Workflow `xfce24.yml`** — XFCE 4.18 di runner `ubuntu-24.04` (X11),
+  device CRD `xfce`, concurrency `crd-desktop-xfce`, sesi maks 6 jam:
+  - Kebijakan visibilitas v1.1.0 lengkap sejak hari-1: guard `confirm_public`,
+    himbauan + banner `[!CAUTION]`, validasi `CRD_PIN` fail-fast sebelum
+    checkout, window otorisasi 30/10 menit, rate-limit & cap submit di form.
+  - Cache apt split restore/save (`if: always()`) agar re-run tidak unduh ulang.
+- **`scripts/xfce/` — 18 step + helper** (performance-first):
+  - Tuning kernel (sysctl + irqbalance) — copy dari Wayland BETA.
+  - Paket XFCE minimal: tanpa `xfce4-goodies`, `xfce4-power-manager`,
+    `xfce4-screensaver` (diganti `xset`), tanpa gvfs (daemon `gvfsd*` off),
+    tanpa `nm-applet`.
+  - Session CRD: `exec /usr/bin/xfce4-session` langsung + software rendering
+    (`LIBGL_ALWAYS_SOFTWARE=1`, `vblank_mode=0`) + `xset s off -dpms s noblank`
+    + retry xrandr 1024x768.
+  - Compositor xfwm4 OFF + vsync OFF + event sounds OFF via xfconf
+    (`scripts/xfce/lib/xfconf-set.py`, backing store XML system-wide).
+  - Tema vanilla dark (`Adwaita-dark`, fallback `Greybird-dark`/`Xfce-dark`)
+    tanpa unduhan tema.
+  - Watchdog keep-alive: `xfce4-session` + `xfwm4`, toleransi 2 cek.
+  - Baseline performa di step verify: RAM, top-5 CPU, daemon check → log +
+    Job Summary.
