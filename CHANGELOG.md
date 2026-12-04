@@ -42,6 +42,21 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
   - Baseline performa di step verify: RAM, top-5 CPU, daemon check → log +
     Job Summary.
 
+### Performance
+
+- **Pemilihan mirror APT otomatis (probe paralel)** di step Prepare System:
+  probe `dists/noble/Release` dari 6 mirror resmi Ubuntu **secara
+  bersamaan** (total ~4 detik), pilih yang tercepat, tulis ke sumber apt
+  (deb822 + legacy), lalu validasi `apt-get update`; gagal → rollback ke
+  konfigurasi semula. Latar: run 47279690119 `apt-get upgrade` 12 menit.
+- **Upgrade beranggaran waktu**: fase unduh dibatasi `UPGRADE_DL_BUDGET`
+  (default 300s); bila lewat, full upgrade dilewati (install berikutnya
+  tetap menarik versi terbaru). Fase pasang selalu `--no-download` dari
+  cache — cepat dan tidak mungkin timeout di tengah dpkg.
+- **apt-daily/unattended-upgrades dimatikan** (cegah rebutan lock dpkg +
+  bandwidth); `99-speed.conf` diperkuat: `ForceIPv4`, `Queue-Mode=host`,
+  timeout https.
+
 ### Fixed
 
 - **`libxtst6` untuk Chrome Remote Desktop di noble (run 47277335036)**:
