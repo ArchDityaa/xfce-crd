@@ -41,3 +41,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
   - Watchdog keep-alive: `xfce4-session` + `xfwm4`, toleransi 2 cek.
   - Baseline performa di step verify: RAM, top-5 CPU, daemon check → log +
     Job Summary.
+
+### Fixed
+
+- **`libxtst6` untuk Chrome Remote Desktop di noble (run 47277335036)**:
+  CRD 159 menuntut `libxtst6 >= 2:1.2.5`, candidate noble hanya `2:1.2.3`.
+  Step install CRD kini ber-fallback berjenjang: pasang `libxtst6` 2:1.2.5
+  dari questing (26.04, path dicari dinamis dari Packages index), lalu
+  retry; bila Recommends (`pipewire`) masih menghalangi, retry terakhir
+  tanpa Recommends.
