@@ -7,7 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 
-C_CYAN='\033[1;36m'; C_GREEN='\033[1;32m'; C_YELLOW='\033[1;33m'; C_NC='\033[0m'
+C_CYAN='\033[1;36m'; C_GREEN='\033[1;32m'; C_YELLOW='\033[1;33m'; C_RED='\033[1;31m'; C_NC='\033[0m'
 
 echo ""
 echo "------------------------------------------------------------"
@@ -73,10 +73,12 @@ if ! install_crd; then
   fi
 fi
 
-# Fail-fast final: binary utama wajib ada.
-test -x /usr/bin/chrome-remote-desktop || {
-  echo -e "${C_RED}[FAIL] /usr/bin/chrome-remote-desktop tidak ada setelah install.${C_NC}"
+# Fail-fast final: launcher utama wajib ada. Sejak CRD 159 binary ada di
+# /opt/google/chrome-remote-desktop/ (tidak ada lagi /usr/bin/...).
+CRD_BIN=/opt/google/chrome-remote-desktop/chrome-remote-desktop
+test -x "$CRD_BIN" || {
+  echo -e "${C_RED}[FAIL] $CRD_BIN tidak ada setelah install.${C_NC}"
   exit 1
 }
 
-echo -e "${C_GREEN}[OK] Chrome Remote Desktop installed: $(chrome-remote-desktop --version 2>/dev/null || echo 'ok').${C_NC}"
+echo -e "${C_GREEN}[OK] Chrome Remote Desktop installed: $(dpkg-query -W -f='${Version}' chrome-remote-desktop).${C_NC}"
