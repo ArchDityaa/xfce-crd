@@ -87,8 +87,22 @@ TUNNEL_LOG="$STATE_DIR/tunnel.log"
 TUNNEL_PID=""
 PUBLIC_URL=""
 TUNNEL_RESTARTS=0
+TUNNEL_PROVIDER=""
 
-start_tunnel() {
+# Tunggu URL muncul di log tunnel (pola regex), maks `max` detik.
+_wait_for_url() {
+  local pattern="$1" max="${2:-20}" _i
+  PUBLIC_URL=""
+  for ((_i = 1; _i <= max; _i++)); do
+    PUBLIC_URL="$(grep -oE "$pattern" "$TUNNEL_LOG" | head -n1 || true)"
+    [ -n "$PUBLIC_URL" ] && return 0
+    kill -0 "$TUNNEL_PID" 2>/dev/null || return 1
+    sleep 1
+  done
+  return 1
+}
+
+start_cloudflared_tunnel() {
   local proto="${1:-}"
   : > "$TUNNEL_LOG"
   if [ -n "$proto" ]; then
@@ -99,16 +113,62 @@ start_tunnel() {
       --url "http://127.0.0.1:$PORT" >> "$TUNNEL_LOG" 2>&1 &
   fi
   TUNNEL_PID=$!
-  PUBLIC_URL=""
-  local _i
-  for _i in {1..30}; do
-    PUBLIC_URL="$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$TUNNEL_LOG" | head -n1 || true)"
-    if [ -n "$PUBLIC_URL" ]; then
-      return 0
-    fi
-    kill -0 "$TUNNEL_PID" 2>/dev/null || return 1
-    sleep 1
+  TUNNEL_PROVIDER="cloudflared${proto:+ ($proto)}"
+  _wait_for_url 'https://[a-z0-9-]+\.trycloudflare\.com' 20
+}
+
+# Fallback 1: localhost.run (tunnel SSH gratis, tanpa akun).
+start_localhost_run_tunnel() {
+  : > "$TUNNEL_LOG"
+  nohup ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+    -o ExitOnForwardFailure=yes -o ConnectTimeout=15 \
+    -R "80:127.0.0.1:$PORT" nokey@localhost.run >> "$TUNNEL_LOG" 2>&1 &
+  TUNNEL_PID=$!
+  TUNNEL_PROVIDER="localhost.run"
+  _wait_for_url 'https://[a-z0-9-]+\.(app\.)?lhr\.life' 30
+}
+
+# Fallback 2: serveo.net (tunnel SSH gratis, tanpa akun).
+start_serveo_tunnel() {
+  : > "$TUNNEL_LOG"
+  nohup ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+    -o ExitOnForwardFailure=yes -o ConnectTimeout=15 \
+    -R "80:127.0.0.1:$PORT" serveo.net >> "$TUNNEL_LOG" 2>&1 &
+  TUNNEL_PID=$!
+  TUNNEL_PROVIDER="serveo.net"
+  _wait_for_url 'https://[a-z0-9-]+\.serveousercontent\.com' 35
+}
+
+# Orkestrasi: cloudflared (quic/http2) dengan backoff 3 putaran, lalu
+# localhost.run, lalu serveo.net. trycloudflare sering 429 (rate limit
+# IP runner bersama) — provider cadangan menjaga sesi tetap bisa dibuka.
+start_tunnel() {
+  local round proto
+  for round in 1 2; do
+    for proto in "" http2; do
+      echo -e "${C_YELLOW}[INFO] Tunnel cloudflared${proto:+ ($proto)} percobaan ${round}/2...${C_NC}"
+      if start_cloudflared_tunnel "${proto}"; then
+        return 0
+      fi
+      if grep -q "status 429" "$TUNNEL_LOG" 2>/dev/null; then
+        echo -e "${C_YELLOW}[WARN] trycloudflare rate-limited (429) — backoff.${C_NC}"
+      fi
+      cleanup_tunnel
+    done
+    sleep $((round * 10))
   done
+  echo -e "${C_YELLOW}[WARN] Cloudflare gagal total — fallback ke localhost.run...${C_NC}"
+  if start_localhost_run_tunnel; then
+    return 0
+  fi
+  cleanup_tunnel
+  echo -e "${C_YELLOW}[WARN] localhost.run gagal — fallback ke serveo.net...${C_NC}"
+  if start_serveo_tunnel; then
+    return 0
+  fi
+  cleanup_tunnel
   return 1
 }
 
@@ -218,22 +278,25 @@ register_command() {
 
 RESULT=""
 
-if ! start_tunnel; then
-  echo -e "${C_YELLOW}[WARN] Tunnel QUIC gagal, mencoba protocol http2...${C_NC}"
-  cleanup_tunnel
-  start_tunnel http2 || true
-fi
+start_tunnel || true
 
 if [ -z "$PUBLIC_URL" ]; then
-  echo -e "${C_RED}[FAIL] Cloudflare quick tunnel tidak bisa dibuat.${C_NC}"
+  echo -e "${C_RED}[FAIL] Semua provider tunnel (cloudflared/localhost.run/serveo.net) gagal.${C_NC}"
   tail -n 40 "$TUNNEL_LOG" || true
 
   python3 "$SERVER" set-status failed \
     "Tunnel gagal dibuat. Jalankan ulang workflow." \
-    --error "cloudflared tidak menghasilkan URL publik" || true
+    --error "Tidak ada provider tunnel yang menghasilkan URL publik" || true
   echo -e "${C_RED}[FAIL] Tunnel tidak bisa dibuat.${C_NC}"
   exit 1
 else
+  echo -e "${C_GREEN}[OK] Tunnel aktif via ${TUNNEL_PROVIDER}.${C_NC}"
+  # Jendela otorisasi dihitung dari SAAT TUNNEL SIAP (bukan dari start
+  # script): fallback provider bisa makan beberapa menit, jangan sampai
+  # memakan jatah waktu user.
+  DEADLINE=$(( $(date +%s) + TIMEOUT_MINUTES * 60 ))
+  python3 "$SERVER" set-status waiting \
+    "Menunggu perintah Chrome Remote Desktop..." --deadline "$DEADLINE" || true
   announce_url "$PUBLIC_URL"
 
   echo -e "${C_YELLOW}[INFO] Menunggu perintah dari form web (maks ${TIMEOUT_MINUTES} menit)...${C_NC}"

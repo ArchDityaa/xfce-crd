@@ -59,6 +59,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
 ### Fixed
 
+- **Tunnel form otorisasi (run 47284254184)**: trycloudflare membalas
+  HTTP 429 (rate limit IP runner bersama) → step Authorize gagal. Kini:
+  cloudflared quic/http2 dengan backoff 2 putaran, lalu fallback
+  `localhost.run` (`*.app.lhr.life`) dan `serveo.net`
+  (`*.serveousercontent.com`) via SSH; jendela 10 menit dihitung dari
+  saat tunnel SIAP. Pola URL tiap provider diuji terhadap output nyata.
 - **`xfconf-set.py` PermissionError (run 47283233285)**: step 12/14
   menulis `/etc/xdg/...` (milik root) sebagai user `runner` →
   `Permission denied`. Semua pemanggilan helper kini via `sudo`.
