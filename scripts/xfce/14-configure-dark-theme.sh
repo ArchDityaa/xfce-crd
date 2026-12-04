@@ -43,13 +43,7 @@ python3 "$XFCONF_SET" xfwm4 general/theme string "$THEME"
 # Ikon & kursor: default distro (sengaja tidak di-set — r2 vanilla).
 echo -e "${C_YELLOW}[INFO] Ikon/kursor: default (tanpa unduhan tema).${C_NC}"
 
-echo -e "${C_YELLOW}[INFO] Readback backing store...${C_NC}"
-SAVED=$(grep -oP '(?<=name="ThemeName" type="string" value=")[^"]+' \
-  /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml 2>/dev/null || true)
-if [ "$SAVED" = "$THEME" ]; then
-  echo -e "${C_GREEN}[OK] Dark theme '$THEME' tersimpan di xfconf (GTK + xfwm4).${C_NC}"
-else
-  echo -e "${C_RED}[FAIL] ThemeName tidak tersimpan dengan benar (dapat: '${SAVED:-kosong}').${C_NC}"
-  cat /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml || true
-  exit 1
-fi
+echo -e "${C_YELLOW}[INFO] Readback backing store (--check)...${C_NC}"
+python3 "$XFCONF_SET" --check xsettings Net/ThemeName string "$THEME"
+python3 "$XFCONF_SET" --check xfwm4 general/theme string "$THEME"
+echo -e "${C_GREEN}[OK] Dark theme '$THEME' tersimpan di xfconf (GTK + xfwm4).${C_NC}"

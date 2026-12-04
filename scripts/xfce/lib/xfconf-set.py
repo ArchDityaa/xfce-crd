@@ -12,13 +12,18 @@ File distro yang sudah ada di-edit di tempat (properti lain tetap),
 jadi default bawaan Ubuntu tidak hilang.
 
 Usage:
-  xfconf-set.py <channel> <prop/path> <type> <value>
+  xfconf-set.py [--check] <channel> <prop/path> <type> <value>
 
   type: bool | int | uint64 | double | string
+
+  --check: verifikasi tanpa menulis — exit 0 bila properti ada dan
+  nilainya cocok, exit 1 bila tidak. (Readback order-agnostic: tidak
+  bergantung urutan atribut di XML.)
 
 Contoh:
   xfconf-set.py xfwm4 general/use_compositing bool false
   xfconf-set.py xsettings Net/ThemeName string Adwaita-dark
+  xfconf-set.py --check xfwm4 general/use_compositing bool false
 """
 
 import sys
@@ -34,11 +39,25 @@ def fail(msg: str) -> int:
     return 1
 
 
+def find_leaf(root, segs):
+    node = root
+    for seg in segs[:-1]:
+        node = node.find(f"./property[@name='{seg}']")
+        if node is None:
+            return None
+    return node.find(f"./property[@name='{segs[-1]}']")
+
+
 def main() -> int:
-    if len(sys.argv) != 5:
+    argv = sys.argv[1:]
+    check = False
+    if argv and argv[0] == "--check":
+        check = True
+        argv = argv[1:]
+    if len(argv) != 4:
         print(__doc__, file=sys.stderr)
         return 2
-    channel, prop_path, ptype, value = sys.argv[1:5]
+    channel, prop_path, ptype, value = argv
 
     if not channel or "/" in channel or "." in channel:
         return fail(f"nama channel tidak valid: {channel!r}")
@@ -53,6 +72,28 @@ def main() -> int:
             return fail(f"nilai bool harus true/false, dapat: {value!r}")
 
     path = BASE / f"{channel}.xml"
+
+    if check:
+        if not path.exists():
+            return fail(f"--check: {path} tidak ada")
+        try:
+            root = ET.parse(path).getroot()
+        except ET.ParseError as exc:
+            return fail(f"XML {path} rusak: {exc}")
+        leaf = find_leaf(root, segs)
+        if leaf is None:
+            return fail(f"--check: {channel}/{prop_path} tidak ditemukan")
+        got_type = leaf.get("type")
+        got_value = (leaf.get("value") or "").strip().lower() if ptype == "bool" \
+            else leaf.get("value")
+        if got_type != ptype or got_value != value:
+            return fail(
+                f"--check: {channel}/{prop_path} = {got_value!r} ({got_type}), "
+                f"harusnya {value!r} ({ptype})"
+            )
+        print(f"[OK] --check {channel}/{prop_path} = {value} ({ptype})")
+        return 0
+
     if path.exists():
         try:
             tree = ET.parse(path)
@@ -73,10 +114,9 @@ def main() -> int:
             nxt = ET.SubElement(node, "property", {"name": seg, "type": "empty"})
         node = nxt
 
-    leaf_name = segs[-1]
-    leaf = node.find(f"./property[@name='{leaf_name}']")
+    leaf = node.find(f"./property[@name='{segs[-1]}']")
     if leaf is None:
-        leaf = ET.SubElement(node, "property", {"name": leaf_name, "type": ptype})
+        leaf = ET.SubElement(node, "property", {"name": segs[-1], "type": ptype})
     leaf.set("type", ptype)
     leaf.set("value", value)
 

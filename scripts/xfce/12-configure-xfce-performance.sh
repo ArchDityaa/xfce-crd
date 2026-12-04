@@ -37,16 +37,10 @@ echo -e "${C_YELLOW}[INFO] Event/input sounds OFF (tanpa daemon suara aktif)...$
 python3 "$XFCONF_SET" xsettings Net/EnableEventSounds bool false
 python3 "$XFCONF_SET" xsettings Net/EnableInputFeedbackSounds bool false
 
-echo -e "${C_YELLOW}[INFO] Readback backing store...${C_NC}"
-for needle in \
-  'name="use_compositing" type="bool" value="false"' \
-  'name="vblank_mode" type="int" value="0"' \
-  'name="EnableEventSounds" type="bool" value="false"' \
-  'name="EnableInputFeedbackSounds" type="bool" value="false"'; do
-  if ! grep -rqF "$needle" /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/; then
-    echo -e "${C_RED}[FAIL] properti tidak tersimpan: $needle${C_NC}"
-    exit 1
-  fi
-done
+echo -e "${C_YELLOW}[INFO] Readback backing store (--check)...${C_NC}"
+python3 "$XFCONF_SET" --check xfwm4 general/use_compositing bool false
+python3 "$XFCONF_SET" --check xfwm4 general/vblank_mode int 0
+python3 "$XFCONF_SET" --check xsettings Net/EnableEventSounds bool false
+python3 "$XFCONF_SET" --check xsettings Net/EnableInputFeedbackSounds bool false
 
 echo -e "${C_GREEN}[OK] XFCE performance config tersimpan (compositor off, vsync off, sounds off).${C_NC}"
