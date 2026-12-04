@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="XFCE-CRD — XFCE 4.18 di Chrome Remote Desktop">
+  <title>XFCE-CRD — XFCE 4.18 di Chrome Remote Desktop</title>
+  <desc>Banner: Ubuntu 24.04, XFCE 4.18 X11 performance-first, compositor off, tuning kernel, diakses lewat Chrome Remote Desktop.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4A86CF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#4A86CF" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#334155"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <rect width="1280" height="320" fill="url(#dots)" opacity="0.5"/>
+  <ellipse cx="1100" cy="20" rx="430" ry="240" fill="url(#glow)"/>
+  <ellipse cx="160" cy="330" rx="340" ry="180" fill="url(#glow2)"/>
+
+  <!-- eyebrow -->
+  <text x="64" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+        font-size="14" letter-spacing="2" fill="#94a3b8">UBUNTU 24.04 · 4 vCPU · 16 GB RAM · 6H MAX</text>
+
+  <!-- title -->
+  <text x="64" y="158" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Inter, Roboto, Arial, sans-serif"
+        font-size="76" font-weight="800" letter-spacing="-1.5" fill="#f8fafc">XFCE <tspan fill="url(#titleGrad)">CRD</tspan></text>
+
+  <!-- subtitle -->
+  <text x="64" y="200" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Inter, Roboto, Arial, sans-serif"
+        font-size="24" font-weight="500"><tspan fill="#e2e8f0">XFCE 4.18 · X11</tspan><tspan fill="#64748b"> · </tspan><tspan fill="#94a3b8">Chrome Remote Desktop</tspan></text>
+
+  <!-- accent -->
+  <rect x="64" y="230" width="72" height="4" rx="2" fill="#4A86CF"/>
+
+  <!-- badges -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.2">
+    <rect x="64" y="252" width="136" height="32" rx="16" fill="#111827" stroke="#4A86CF" stroke-width="1.5"/>
+    <text x="132" y="273" text-anchor="middle" fill="#bfdbfe">PERFORMANCE</text>
+
+    <rect x="212" y="252" width="148" height="32" rx="16" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+    <text x="286" y="273" text-anchor="middle" fill="#cbd5e1">COMPOSITOR OFF</text>
+
+    <rect x="372" y="252" width="136" height="32" rx="16" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+    <text x="440" y="273" text-anchor="middle" fill="#cbd5e1">KERNEL TUNED</text>
+  </g>
+
+  <!-- terminal -->
+  <rect x="756" y="56" width="460" height="208" rx="14" fill="#0b1220" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="782" cy="82" r="5" fill="#475569"/>
+  <circle cx="802" cy="82" r="5" fill="#475569"/>
+  <circle cx="822" cy="82" r="5" fill="#475569"/>
+  <text x="850" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+        font-size="12" fill="#64748b">runner@xfce — bash</text>
+  <line x1="757" y1="100" x2="1215" y2="100" stroke="#1e293b" stroke-width="1.5"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+    <text x="782" y="134"><tspan fill="#94a3b8">runner@xfce:~$</tspan><tspan fill="#e2e8f0"> crd --xfce</tspan></text>
+    <text x="782" y="166"><tspan fill="#60a5fa">✓</tspan><tspan fill="#cbd5e1"> XFCE 4.18 (X11)</tspan></text>
+    <text x="782" y="196"><tspan fill="#60a5fa">✓</tspan><tspan fill="#cbd5e1"> compositor off</tspan></text>
+    <text x="782" y="226"><tspan fill="#60a5fa">✓</tspan><tspan fill="#cbd5e1"> daemon minim</tspan></text>
+    <g font-size="13" fill="#94a3b8" text-anchor="end">
+      <text x="1186" y="166">ready</text>
+      <text x="1186" y="196">light</text>
+      <text x="1186" y="226">0%</text>
+    </g>
+  </g>
+</svg>
