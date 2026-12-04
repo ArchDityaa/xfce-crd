@@ -30,17 +30,17 @@ XFCONF_SET="$SCRIPT_DIR/lib/xfconf-set.py"
 test -f "$XFCONF_SET" || { echo -e "${C_RED}[FAIL] lib/xfconf-set.py tidak ditemukan.${C_NC}"; exit 1; }
 
 echo -e "${C_YELLOW}[INFO] Compositor xfwm4 OFF (redraw tipis di llvmpipe)...${C_NC}"
-python3 "$XFCONF_SET" xfwm4 general/use_compositing bool false
-python3 "$XFCONF_SET" xfwm4 general/vblank_mode int 0
+sudo python3 "$XFCONF_SET" xfwm4 general/use_compositing bool false
+sudo python3 "$XFCONF_SET" xfwm4 general/vblank_mode int 0
 
 echo -e "${C_YELLOW}[INFO] Event/input sounds OFF (tanpa daemon suara aktif)...${C_NC}"
-python3 "$XFCONF_SET" xsettings Net/EnableEventSounds bool false
-python3 "$XFCONF_SET" xsettings Net/EnableInputFeedbackSounds bool false
+sudo python3 "$XFCONF_SET" xsettings Net/EnableEventSounds bool false
+sudo python3 "$XFCONF_SET" xsettings Net/EnableInputFeedbackSounds bool false
 
 echo -e "${C_YELLOW}[INFO] Readback backing store (--check)...${C_NC}"
-python3 "$XFCONF_SET" --check xfwm4 general/use_compositing bool false
-python3 "$XFCONF_SET" --check xfwm4 general/vblank_mode int 0
-python3 "$XFCONF_SET" --check xsettings Net/EnableEventSounds bool false
-python3 "$XFCONF_SET" --check xsettings Net/EnableInputFeedbackSounds bool false
+sudo python3 "$XFCONF_SET" --check xfwm4 general/use_compositing bool false
+sudo python3 "$XFCONF_SET" --check xfwm4 general/vblank_mode int 0
+sudo python3 "$XFCONF_SET" --check xsettings Net/EnableEventSounds bool false
+sudo python3 "$XFCONF_SET" --check xsettings Net/EnableInputFeedbackSounds bool false
 
 echo -e "${C_GREEN}[OK] XFCE performance config tersimpan (compositor off, vsync off, sounds off).${C_NC}"

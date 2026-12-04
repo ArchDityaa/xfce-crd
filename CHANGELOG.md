@@ -59,6 +59,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
 ### Fixed
 
+- **`xfconf-set.py` PermissionError (run 47283233285)**: step 12/14
+  menulis `/etc/xdg/...` (milik root) sebagai user `runner` →
+  `Permission denied`. Semua pemanggilan helper kini via `sudo`.
 - **`libxtst6` untuk Chrome Remote Desktop di noble (run 47277335036)**:
   CRD 159 menuntut `libxtst6 >= 2:1.2.5`, candidate noble hanya `2:1.2.3`.
   Step install CRD kini ber-fallback berjenjang: pasang `libxtst6` 2:1.2.5

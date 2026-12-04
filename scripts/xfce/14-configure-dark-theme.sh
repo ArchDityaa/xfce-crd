@@ -37,13 +37,13 @@ if [ -z "$THEME" ]; then
 fi
 echo -e "${C_YELLOW}[INFO] Tema dipilih: $THEME${C_NC}"
 
-python3 "$XFCONF_SET" xsettings Net/ThemeName string "$THEME"
-python3 "$XFCONF_SET" xfwm4 general/theme string "$THEME"
+sudo python3 "$XFCONF_SET" xsettings Net/ThemeName string "$THEME"
+sudo python3 "$XFCONF_SET" xfwm4 general/theme string "$THEME"
 
 # Ikon & kursor: default distro (sengaja tidak di-set — r2 vanilla).
 echo -e "${C_YELLOW}[INFO] Ikon/kursor: default (tanpa unduhan tema).${C_NC}"
 
 echo -e "${C_YELLOW}[INFO] Readback backing store (--check)...${C_NC}"
-python3 "$XFCONF_SET" --check xsettings Net/ThemeName string "$THEME"
-python3 "$XFCONF_SET" --check xfwm4 general/theme string "$THEME"
+sudo python3 "$XFCONF_SET" --check xsettings Net/ThemeName string "$THEME"
+sudo python3 "$XFCONF_SET" --check xfwm4 general/theme string "$THEME"
 echo -e "${C_GREEN}[OK] Dark theme '$THEME' tersimpan di xfconf (GTK + xfwm4).${C_NC}"
