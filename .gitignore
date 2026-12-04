@@ -1,0 +1,24 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Log & artefak lokal
+*.log
+tmp/
+# Artefak step "Capture desktop proof" (diunggah sebagai artifact, bukan sumber)
+desktop-proof.png
+desktop-proof.webm
+crash-dumps/
+# Health log / artefak yang ditulis keep-alive saat run lokal
+artifacts/
+
+# Python
+__pycache__/
+*.pyc
+
+# Prompt lokal (tidak ikut repo)
+prompt.md
